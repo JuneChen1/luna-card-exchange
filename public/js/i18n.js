@@ -10,6 +10,7 @@ const i18n = (function () {
       'nav.editProfile': '編輯個人資料',
       'nav.adminZone': '管理者專區',
       'nav.logout': '登出',
+      'nav.switchLang': '切換語言',
 
       'footer.contact': '聯絡我們：',
 
@@ -211,6 +212,7 @@ const i18n = (function () {
       'nav.editProfile': 'Edit Profile',
       'nav.adminZone': 'Admin Zone',
       'nav.logout': 'Log Out',
+      'nav.switchLang': 'Language',
 
       'footer.contact': 'Contact us: ',
 
@@ -412,6 +414,7 @@ const i18n = (function () {
       'nav.editProfile': 'プロフィール編集',
       'nav.adminZone': '管理者専用エリア',
       'nav.logout': 'ログアウト',
+      'nav.switchLang': '言語',
 
       'footer.contact': 'お問い合わせ：',
 
@@ -613,6 +616,7 @@ const i18n = (function () {
       'nav.editProfile': '프로필 수정',
       'nav.adminZone': '관리자 전용 구역',
       'nav.logout': '로그아웃',
+      'nav.switchLang': '언어',
 
       'footer.contact': '문의하기: ',
 
@@ -933,6 +937,51 @@ const i18n = (function () {
     });
   }
 
+  const CHECK_ICON =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="flex-shrink-0" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></svg>';
+
+  // 登入後，語言選擇收進使用者下拉選單：「切換語言」列點開後往左（小螢幕往下）展開語言清單
+  function renderLangSubmenus() {
+    const lang = getLang();
+
+    document.querySelectorAll('[data-lang-list]').forEach((menu) => {
+      menu.innerHTML = '';
+      LANGUAGES.forEach((item) => {
+        const isCurrent = item.code === lang;
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dropdown-item lang-submenu-item d-flex align-items-center justify-content-between gap-3';
+        btn.classList.toggle('is-current', isCurrent);
+        if (isCurrent) btn.setAttribute('aria-current', 'true');
+        btn.setAttribute('data-lang-option', item.code);
+        btn.lang = htmlLangFor(item.code);
+
+        const label = document.createElement('span');
+        label.textContent = item.label;
+        btn.appendChild(label);
+        if (isCurrent) btn.insertAdjacentHTML('beforeend', CHECK_ICON);
+
+        btn.addEventListener('click', () => {
+          if (!isCurrent) setLang(item.code);
+        });
+        li.appendChild(btn);
+        menu.appendChild(li);
+      });
+    });
+
+    document.querySelectorAll('[data-lang-submenu-toggle]').forEach((toggle) => {
+      if (toggle.dataset.wired) return;
+      toggle.dataset.wired = 'true';
+      toggle.addEventListener('click', (event) => {
+        // 擋掉冒泡，避免 Bootstrap 把整個使用者選單一起關掉
+        event.stopPropagation();
+        const submenu = toggle.parentElement.querySelector('.lang-submenu');
+        toggle.setAttribute('aria-expanded', String(submenu.classList.toggle('show')));
+      });
+    });
+  }
+
   // 已顯示在畫面上的提示訊息（錯誤、成功）是 JS 用 textContent 寫入的，applyI18n 不會更新它們；
   // 用「舊語言的譯文 → key」反查，換成新語言的譯文。含 {變數} 的訊息與沒有 key 的後端原文維持原樣
   function retranslateMessages(prevLang) {
@@ -956,12 +1005,22 @@ const i18n = (function () {
     if (prevLang !== normalized) retranslateMessages(prevLang);
     applyI18n();
     renderLangDropdowns();
+    renderLangSubmenus();
     document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: getLang() } }));
   }
 
   document.documentElement.lang = htmlLangFor(getLang());
   applyI18n();
   renderLangDropdowns();
+  renderLangSubmenus();
+
+  // 使用者選單關閉時，一併收起語言子選單
+  document.addEventListener('hide.bs.dropdown', () => {
+    document.querySelectorAll('.lang-submenu.show').forEach((menu) => {
+      menu.classList.remove('show');
+      menu.parentElement.querySelector('[data-lang-submenu-toggle]').setAttribute('aria-expanded', 'false');
+    });
+  });
 
   document.addEventListener('click', () => closeAllLangDropdowns());
   document.addEventListener('keydown', (event) => {

@@ -207,6 +207,54 @@ main {
   white-space: nowrap;
 }
 
+/* 使用者選單內的「切換語言」列：點擊後往左展開語言清單，小螢幕改成在該列下方展開 */
+.lang-menu {
+  position: relative;
+}
+
+.lang-submenu {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 100%;
+  min-width: 8rem;
+  margin: 0 0.25rem 0 0;
+  padding: 0.5rem 0;
+  list-style: none;
+  background-color: var(--bs-dropdown-bg);
+  border: var(--bs-dropdown-border-width) solid var(--bs-dropdown-border-color);
+  border-radius: var(--bs-dropdown-border-radius);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.lang-submenu.show {
+  display: block;
+}
+
+.lang-submenu-item.is-current {
+  font-weight: 600;
+  background-color: #f1f3f5;
+}
+
+.lang-submenu-chevron {
+  color: #6c757d;
+}
+
+@media (max-width: 575.98px) {
+  .lang-submenu {
+    position: static;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 0.25rem;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .lang-submenu-item {
+    padding-left: 2rem;
+  }
+}
+
 .admin-row-action,
 .admin-row-promote {
   white-space: nowrap;
