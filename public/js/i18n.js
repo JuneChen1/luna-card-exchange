@@ -1029,3 +1029,9 @@ const i18n = (function () {
 
   return { getLang, setLang, t, apiMessage, applyI18n };
 })();
+
+// 頁尾版權年份：上線年份為 2026，跨年後顯示成「2026–今年」
+document.querySelectorAll('[data-copyright-year]').forEach((el) => {
+  const year = new Date().getFullYear();
+  el.textContent = year > 2026 ? `2026–${year}` : '2026';
+});
